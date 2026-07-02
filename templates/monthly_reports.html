@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Monthly Reports{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h2>Monthly Reports</h2>
+  <a class="btn secondary" id="export-link" href="#">Export CSV</a>
+</div>
+
+<div class="filters card">
+  <div><label>From</label><input type="date" id="f-date-from"></div>
+  <div><label>To</label><input type="date" id="f-date-to"></div>
+  <div><label>Clinic</label><select id="f-clinic"><option value="">All clinics</option></select></div>
+  <div><button class="btn secondary" id="apply-filters">Apply</button></div>
+</div>
+
+<div class="card" style="margin-top:16px;">
+  <table id="report-table">
+    <thead>
+      <tr>
+        <th>Month</th><th>Clinic</th><th class="num">Gross Production</th><th class="num">Net Production</th>
+        <th class="num">Wage</th><th class="num">Hours</th><th class="num">Days Worked</th><th class="num">Hourly Rate</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/monthly_reports.js') }}"></script>
+{% endblock %}

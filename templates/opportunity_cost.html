@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}USA + Israel Opportunity Cost{% endblock %}
+{% block content %}
+<h2>USA + Israel Opportunity Cost</h2>
+<div class="filters card">
+  <div><label>Month</label><input type="month" id="f-month"></div>
+  <div><button class="btn secondary" id="load-btn">Load</button></div>
+</div>
+
+<div id="no-rate-warning" class="card hidden" style="margin-top:16px; border-color:#a5760f;">
+  No exchange rate is set for this month yet. <a href="/settings">Add one in Settings</a> to see accurate NIS comparisons.
+</div>
+
+<div id="result-area" style="margin-top:16px;"></div>
+
+<div class="section-title">All months</div>
+<div class="card">
+  <table id="all-months-table">
+    <thead>
+      <tr><th>Month</th><th class="num">USA Income (USD)</th><th class="num">USA Income (NIS)</th>
+      <th class="num">Opportunity Cost</th><th class="num">Profit After Opp. Cost</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/opportunity_cost.js') }}"></script>
+{% endblock %}

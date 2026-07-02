@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}USA Trips{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h2>USA Trips</h2>
+  <div>
+    <a class="btn secondary" href="/api/reports/export/usa-trips.csv">Export CSV</a>
+    <button class="btn" id="add-btn">+ Add Trip</button>
+  </div>
+</div>
+
+<div class="card">
+  <table id="trips-table">
+    <thead>
+      <tr>
+        <th>Month</th><th class="num">Gross Production</th><th class="num">Wage</th>
+        <th class="num">Total (net of expenses)</th><th class="num">Trip Days</th><th class="num">Daily Avg</th><th></th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<div class="modal-backdrop hidden" id="modal">
+  <div class="modal">
+    <h3 id="modal-title">Add Trip</h3>
+    <div class="preview-panel" id="preview-panel">
+      <div class="item"><div class="label">Total</div><div class="value" id="pv-total">–</div></div>
+      <div class="item"><div class="label">Wage</div><div class="value" id="pv-wage">–</div></div>
+      <div class="item"><div class="label">Daily Average</div><div class="value" id="pv-daily">–</div></div>
+    </div>
+    <form id="trip-form">
+      <input type="hidden" id="trip-id">
+      <div class="form-grid">
+        <div><label>Trip Month</label><input type="month" id="trip-month" required></div>
+        <div><label>Label</label><input type="text" id="trip-label" placeholder="e.g. January Trip"></div>
+        <div><label>Trip Days</label><input type="number" id="trip-days" value="5"></div>
+        <div><label>Gross Production (USD)</label><input type="number" step="0.01" id="trip-gross"></div>
+        <div><label>House Reimbursement</label><input type="number" step="0.01" id="trip-house-reimb" value="0"></div>
+        <div><label>House Cost</label><input type="number" step="0.01" id="trip-house-cost" value="0"></div>
+        <div><label>Health Insurance</label><input type="number" step="0.01" id="trip-health" value="0"></div>
+        <div><label>Gas Reimbursement</label><input type="number" step="0.01" id="trip-gas-reimb" value="0"></div>
+        <div><label>Gas Cost</label><input type="number" step="0.01" id="trip-gas-cost" value="0"></div>
+        <div><label>Flight</label><input type="number" step="0.01" id="trip-flight" value="0"></div>
+        <div><label>Bag Fee</label><input type="number" step="0.01" id="trip-bag" value="0"></div>
+        <div><label>Lab</label><input type="number" step="0.01" id="trip-lab" value="0"></div>
+        <div><label>Adjustments</label><input type="number" step="0.01" id="trip-adjustments" value="0"></div>
+        <div><label>Check 1</label><input type="number" step="0.01" id="trip-check1" value="0"></div>
+        <div><label>Check 2</label><input type="number" step="0.01" id="trip-check2" value="0"></div>
+        <div><label>Check 3</label><input type="number" step="0.01" id="trip-check3" value="0"></div>
+      </div>
+      <div><label>Notes</label><textarea id="trip-notes" rows="2" style="width:100%"></textarea></div>
+      <div class="actions">
+        <button type="button" class="btn danger hidden" id="delete-btn">Delete</button>
+        <button type="button" class="btn secondary" id="cancel-btn">Cancel</button>
+        <button type="submit" class="btn">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/usa_trips.js') }}"></script>
+{% endblock %}

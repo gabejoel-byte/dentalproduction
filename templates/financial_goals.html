@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Financial Goals & Budget{% endblock %}
+{% block content %}
+<h2>Financial Goals & Budget</h2>
+
+<div class="section-title">Monthly Goal Categories</div>
+<div class="card">
+  <table id="goals-table">
+    <thead><tr><th>Category</th><th class="num">Amount (₪)</th><th></th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div style="margin-top:12px;">
+    <button class="btn secondary small" id="add-goal-btn">+ Add category</button>
+  </div>
+</div>
+
+<div class="card-grid" style="margin-top:16px;" id="goal-summary-tiles"></div>
+
+<div class="section-title">Flat Monthly Budget</div>
+<div class="card">
+  <table id="budget-table">
+    <thead><tr><th>Item</th><th class="num">Amount (₪)</th><th></th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div style="margin-top:12px;">
+    <button class="btn secondary small" id="add-budget-btn">+ Add item</button>
+  </div>
+  <div style="margin-top:14px; font-weight:600;">Total: <span id="budget-total"></span></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/financial_goals.js') }}"></script>
+{% endblock %}

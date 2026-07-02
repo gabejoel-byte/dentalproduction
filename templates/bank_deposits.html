@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Bank Deposits{% endblock %}
+{% block content %}
+<h2>Bank Deposits Reconciliation</h2>
+<p style="color:var(--text-muted); margin-top:-8px;">Enter what actually landed in the bank for each clinic/month and compare against the calculated wage.</p>
+
+<div class="filters card">
+  <div><label>From</label><input type="date" id="f-date-from"></div>
+  <div><label>To</label><input type="date" id="f-date-to"></div>
+  <div><label>Clinic</label><select id="f-clinic"><option value="">All clinics</option></select></div>
+  <div><button class="btn secondary" id="apply-filters">Apply</button></div>
+</div>
+
+<div class="card" style="margin-top:16px;">
+  <table id="deposits-table">
+    <thead>
+      <tr><th>Month</th><th>Clinic</th><th class="num">Calculated Wage</th><th class="num">Bank Deposit</th><th class="num">Discrepancy</th><th></th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/bank_deposits.js') }}"></script>
+{% endblock %}

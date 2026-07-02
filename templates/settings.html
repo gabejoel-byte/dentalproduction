@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h2>Settings</h2>
+
+<div class="section-title">Clinics</div>
+<div class="card">
+  <table id="clinics-table">
+    <thead><tr><th>Name</th><th>Country</th><th class="num">Pay %</th><th>Active</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div style="margin-top:12px;">
+    <button class="btn secondary small" id="add-clinic-btn">+ Add clinic</button>
+  </div>
+</div>
+
+<div class="section-title">Exchange Rates (USD → NIS, entered manually each month)</div>
+<div class="card">
+  <table id="rates-table">
+    <thead><tr><th>Month</th><th class="num">Rate</th><th></th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="form-grid" style="margin-top:14px; max-width:400px;">
+    <div><label>Month</label><input type="month" id="new-rate-month"></div>
+    <div><label>Rate</label><input type="number" step="0.0001" id="new-rate-value"></div>
+  </div>
+  <button class="btn secondary small" id="add-rate-btn">+ Add / update rate</button>
+</div>
+
+<div class="section-title">Assumptions</div>
+<div class="card">
+  <div class="form-grid" id="settings-form"></div>
+  <button class="btn small" id="save-settings-btn">Save assumptions</button>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h2>Dashboard</h2>
+
+<div class="filters card" id="period-bar">
+  <div>
+    <label>View</label>
+    <select id="period-type">
+      <option value="month">Month</option>
+      <option value="year">Year</option>
+      <option value="custom">Custom Range</option>
+    </select>
+  </div>
+  <div id="nav-controls">
+    <label>&nbsp;</label>
+    <div>
+      <button class="btn secondary small" id="prev-btn">‹ Prev</button>
+      <strong id="period-label" style="margin:0 10px;"></strong>
+      <button class="btn secondary small" id="next-btn">Next ›</button>
+    </div>
+  </div>
+  <div id="custom-controls" class="hidden">
+    <div style="display:flex; gap:10px;">
+      <div><label>From</label><input type="date" id="custom-from"></div>
+      <div><label>To</label><input type="date" id="custom-to"></div>
+      <div><label>&nbsp;</label><button class="btn secondary small" id="custom-apply">Apply</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="card-grid" id="stat-tiles"></div>
+
+<div class="section-title">Per-clinic breakdown for this period</div>
+<div class="card">
+  <table id="clinic-table">
+    <thead>
+      <tr>
+        <th>Clinic</th><th class="num">Gross Production</th><th class="num">Wage</th>
+        <th class="num">Hours</th><th class="num">Hourly Rate</th><th class="num">Days Worked</th>
+        <th class="num">Daily Avg (Wage)</th><th class="num">Daily Avg (Production)</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<div class="section-title" id="trend-title">Monthly trend</div>
+<div class="chart-wrap">
+  <canvas id="trend-chart" height="90"></canvas>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

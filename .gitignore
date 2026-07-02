@@ -1,0 +1,14 @@
+# real financial data -- never committed
+Dental Production*.xlsx
+db/*.db
+db/*.db-journal
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# editor/OS
+.vscode/
+.DS_Store
+Thumbs.db
