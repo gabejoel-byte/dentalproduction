@@ -28,7 +28,7 @@ def create_clinic():
     data = request.get_json(force=True)
     db = get_db()
     cur = db.execute(
-        "INSERT INTO clinics (name, country, pay_percentage, active, sort_order, notes) VALUES (?, ?, ?, ?, ?, ?)",
+        "INSERT INTO clinics (name, country, pay_percentage, active, sort_order, notes) VALUES (?, ?, ?, ?, ?, ?) RETURNING id",
         (
             data["name"].strip(),
             data.get("country", "Israel"),
@@ -38,8 +38,9 @@ def create_clinic():
             data.get("notes"),
         ),
     )
+    new_id = cur.fetchone()["id"]
     db.commit()
-    row = db.execute("SELECT * FROM clinics WHERE id = ?", (cur.lastrowid,)).fetchone()
+    row = db.execute("SELECT * FROM clinics WHERE id = ?", (new_id,)).fetchone()
     return jsonify(_row_to_dict(row)), 201
 
 

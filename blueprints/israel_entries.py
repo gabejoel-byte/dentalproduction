@@ -56,7 +56,7 @@ def create_entry():
     cur = db.execute(
         """INSERT INTO israel_entries
            (clinic_id, entry_date, gross_production, wage_override, shift_start, shift_end, status, notes, file_link)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id""",
         (
             int(data["clinic_id"]),
             data["entry_date"],
@@ -69,8 +69,9 @@ def create_entry():
             data.get("file_link") or None,
         ),
     )
+    new_id = cur.fetchone()["id"]
     db.commit()
-    row = db.execute("SELECT * FROM israel_entries WHERE id = ?", (cur.lastrowid,)).fetchone()
+    row = db.execute("SELECT * FROM israel_entries WHERE id = ?", (new_id,)).fetchone()
     clinic = db.execute("SELECT pay_percentage FROM clinics WHERE id = ?", (row["clinic_id"],)).fetchone()
     settings = get_settings_dict(db)
     return jsonify(_row_to_dict(row, clinic["pay_percentage"], settings["vat_rate"])), 201
@@ -96,7 +97,7 @@ def update_entry(entry_id):
         return jsonify({"error": "not found"}), 404
     db.execute(
         """UPDATE israel_entries SET clinic_id=?, entry_date=?, gross_production=?, wage_override=?,
-           shift_start=?, shift_end=?, status=?, notes=?, file_link=?, updated_at=datetime('now')
+           shift_start=?, shift_end=?, status=?, notes=?, file_link=?, updated_at=TO_CHAR(NOW(), 'YYYY-MM-DD HH24:MI:SS')
            WHERE id=?""",
         (
             int(data.get("clinic_id", row["clinic_id"])),

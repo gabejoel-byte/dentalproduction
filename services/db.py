@@ -1,15 +1,36 @@
-import sqlite3
-
 from flask import g
+import psycopg
+from psycopg.rows import dict_row
 
 import config
 
 
+class DB:
+    """Wraps a psycopg3 connection with a sqlite3.Connection-like .execute()
+    API (translating '?' placeholders to psycopg's '%s') so the rest of the
+    app's query code didn't need to change when moving off SQLite."""
+
+    def __init__(self, conn):
+        self._conn = conn
+
+    def execute(self, sql, params=()):
+        return self._conn.execute(sql.replace("?", "%s"), params)
+
+    def commit(self):
+        self._conn.commit()
+
+    def close(self):
+        self._conn.close()
+
+
+def connect():
+    conn = psycopg.connect(config.DATABASE_URL, row_factory=dict_row, autocommit=False)
+    return DB(conn)
+
+
 def get_db():
     if "db" not in g:
-        g.db = sqlite3.connect(config.DB_PATH)
-        g.db.row_factory = sqlite3.Row
-        g.db.execute("PRAGMA foreign_keys = ON")
+        g.db = connect()
     return g.db
 
 
@@ -20,12 +41,15 @@ def close_db(exception=None):
 
 
 def init_db():
-    conn = sqlite3.connect(config.DB_PATH)
-    conn.execute("PRAGMA foreign_keys = ON")
+    db = connect()
     with open(config.SCHEMA_PATH, "r", encoding="utf-8") as f:
-        conn.executescript(f.read())
-    conn.commit()
-    conn.close()
+        schema_sql = f.read()
+    for statement in schema_sql.split(";"):
+        statement = statement.strip()
+        if statement:
+            db.execute(statement)
+    db.commit()
+    db.close()
 
 
 def init_app(app):

@@ -1,8 +1,5 @@
-import os
-
 from flask import Flask, render_template
 
-import config
 from services import db as db_module
 
 PAGES = [
@@ -19,7 +16,11 @@ PAGES = [
 
 def create_app():
     app = Flask(__name__)
+    # avoid stale cached JS/CSS in the browser across edits during local use
+    app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
+    app.config["TEMPLATES_AUTO_RELOAD"] = True
     db_module.init_app(app)
+    db_module.init_db()  # idempotent: safe to run on every startup/cold start
 
     from blueprints.clinics import bp as clinics_bp
     from blueprints.israel_entries import bp as israel_entries_bp
@@ -73,22 +74,7 @@ def create_app():
     return app
 
 
-def ensure_db_ready():
-    needs_init = not os.path.exists(config.DB_PATH)
-    db_module.init_db()
-    if needs_init and os.path.exists(config.SOURCE_XLSX_PATH):
-        from scripts.import_excel import main as import_main
-        import sys
-        old_argv = sys.argv
-        sys.argv = ["import_excel.py"]
-        try:
-            import_main()
-        finally:
-            sys.argv = old_argv
-
-
 app = create_app()
 
 if __name__ == "__main__":
-    ensure_db_ready()
     app.run(debug=True, port=5151)

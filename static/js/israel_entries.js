@@ -134,8 +134,16 @@
   document.getElementById("apply-filters").addEventListener("click", loadEntries);
 
   async function init() {
-    clinics = await Api.get("/api/clinics?active=1");
-    settings = await Api.get("/api/settings");
+    try {
+      clinics = await Api.get("/api/clinics?active=1");
+      settings = await Api.get("/api/settings");
+    } catch (err) {
+      document.querySelector(".main").insertAdjacentHTML("afterbegin",
+        `<div class="card" style="border-color:var(--danger); color:var(--danger); margin-bottom:16px;">
+          Could not reach the server. Make sure start.bat is still running, then reload this page.
+        </div>`);
+      return;
+    }
     const clinicSelect = document.getElementById("entry-clinic");
     const filterSelect = document.getElementById("f-clinic");
     clinics.forEach(c => {

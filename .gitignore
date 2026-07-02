@@ -1,7 +1,8 @@
-# real financial data -- never committed
+# real financial data / secrets -- never committed
 Dental Production*.xlsx
 db/*.db
 db/*.db-journal
+.env
 
 # python
 __pycache__/

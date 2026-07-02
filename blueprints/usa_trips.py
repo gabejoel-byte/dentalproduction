@@ -51,11 +51,12 @@ def create_trip():
         values.append(float(data.get(f, 0) or 0))
     values.append(data.get("notes"))
     cur = db.execute(
-        f"INSERT INTO usa_trips ({', '.join(FIELDS)}) VALUES ({', '.join('?' for _ in FIELDS)})",
+        f"INSERT INTO usa_trips ({', '.join(FIELDS)}) VALUES ({', '.join('?' for _ in FIELDS)}) RETURNING id",
         values,
     )
+    new_id = cur.fetchone()["id"]
     db.commit()
-    row = db.execute("SELECT * FROM usa_trips WHERE id = ?", (cur.lastrowid,)).fetchone()
+    row = db.execute("SELECT * FROM usa_trips WHERE id = ?", (new_id,)).fetchone()
     settings = get_settings_dict(db)
     return jsonify(_row_to_dict(row, settings["usa_wage_percentage"])), 201
 
@@ -77,7 +78,7 @@ def update_trip(trip_id):
     row = db.execute("SELECT * FROM usa_trips WHERE id = ?", (trip_id,)).fetchone()
     if row is None:
         return jsonify({"error": "not found"}), 404
-    set_clause = ", ".join(f"{f}=?" for f in FIELDS) + ", updated_at=datetime('now')"
+    set_clause = ", ".join(f"{f}=?" for f in FIELDS) + ", updated_at=TO_CHAR(NOW(), 'YYYY-MM-DD HH24:MI:SS')"
     values = []
     for f in FIELDS:
         if f in NUMERIC_FIELDS:

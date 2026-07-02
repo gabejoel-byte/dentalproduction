@@ -1,4 +1,5 @@
-"""One-time importer: reads the source Excel workbook and populates the SQLite DB.
+"""One-time importer: reads the source Excel workbook and populates the Postgres DB
+(connects via DATABASE_URL, same as the running app -- see services/db.py).
 
 Usage:
     python scripts/import_excel.py [path-to-xlsx] [--force]
@@ -175,7 +176,8 @@ def import_exchange_rates(wb, conn):
         if trip_month and total_usd and total_nis:
             rate = round(total_nis / total_usd, 4)
             conn.execute(
-                "INSERT OR REPLACE INTO exchange_rates (month, usd_to_nis) VALUES (?, ?)",
+                "INSERT INTO exchange_rates (month, usd_to_nis) VALUES (?, ?) "
+                "ON CONFLICT (month) DO UPDATE SET usd_to_nis = excluded.usd_to_nis",
                 (trip_month, rate),
             )
             imported += 1
@@ -200,7 +202,8 @@ def import_bank_deposits(wb, conn, clinics):
                 continue
             month_str = _fmt_date(month_val)
             conn.execute(
-                "INSERT OR REPLACE INTO bank_deposits (clinic_id, month, amount) VALUES (?, ?, ?)",
+                "INSERT INTO bank_deposits (clinic_id, month, amount) VALUES (?, ?, ?) "
+                "ON CONFLICT (clinic_id, month) DO UPDATE SET amount = excluded.amount",
                 (clinic_id, month_str, float(amount)),
             )
             imported += 1
@@ -246,9 +249,7 @@ def main():
     args = parser.parse_args()
 
     db_module.init_db()
-    conn = __import__("sqlite3").connect(config.DB_PATH)
-    conn.row_factory = __import__("sqlite3").Row
-    conn.execute("PRAGMA foreign_keys = ON")
+    conn = db_module.connect()
 
     existing = conn.execute("SELECT COUNT(*) AS c FROM israel_entries").fetchone()["c"]
     if existing and not args.force:

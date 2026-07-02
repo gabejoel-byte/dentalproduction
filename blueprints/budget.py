@@ -19,11 +19,12 @@ def create_budget_item():
     data = request.get_json(force=True)
     db = get_db()
     cur = db.execute(
-        "INSERT INTO budget_items (label, amount, sort_order) VALUES (?, ?, ?)",
+        "INSERT INTO budget_items (label, amount, sort_order) VALUES (?, ?, ?) RETURNING id",
         (data["label"].strip(), float(data.get("amount", 0) or 0), int(data.get("sort_order", 0))),
     )
+    new_id = cur.fetchone()["id"]
     db.commit()
-    row = db.execute("SELECT * FROM budget_items WHERE id = ?", (cur.lastrowid,)).fetchone()
+    row = db.execute("SELECT * FROM budget_items WHERE id = ?", (new_id,)).fetchone()
     return jsonify(dict(row)), 201
 
 
@@ -71,7 +72,7 @@ def create_goal_item():
     db = get_db()
     cur = db.execute(
         "INSERT INTO financial_goal_items (category, amount_type, amount, percent_of_item_id, sort_order) "
-        "VALUES (?, ?, ?, ?, ?)",
+        "VALUES (?, ?, ?, ?, ?) RETURNING id",
         (
             data["category"].strip(),
             data.get("amount_type", "fixed"),
@@ -80,8 +81,9 @@ def create_goal_item():
             int(data.get("sort_order", 0)),
         ),
     )
+    new_id = cur.fetchone()["id"]
     db.commit()
-    row = db.execute("SELECT * FROM financial_goal_items WHERE id = ?", (cur.lastrowid,)).fetchone()
+    row = db.execute("SELECT * FROM financial_goal_items WHERE id = ?", (new_id,)).fetchone()
     return jsonify(dict(row)), 201
 
 
