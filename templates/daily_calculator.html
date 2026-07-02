@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Daily Calculator{% endblock %}
+{% block content %}
+<h2>Daily Calculator</h2>
+<p style="color:var(--text-muted); margin-top:-8px;">Log each patient's treatments as you go through the day. This is a standalone patient/procedure log &mdash; it does not affect your Israel Entries production numbers.</p>
+
+<div class="filters card">
+  <div><label>Date</label><input type="date" id="calc-date"></div>
+</div>
+
+<div class="card" style="margin-top:16px;">
+  <div class="form-grid">
+    <div><label>Patient Name</label><input type="text" id="patient-name" dir="auto" placeholder="Type patient name"></div>
+    <div>
+      <label>Treatment</label>
+      <select id="treatment-select" dir="auto"><option value="">Select treatment...</option></select>
+    </div>
+    <div><label>Price (&#8362;)</label><input type="number" step="0.01" id="treatment-price"></div>
+    <div>
+      <label>Comparison to Menachem (optional)</label>
+      <select id="comparison-note">
+        <option value="">&ndash;</option>
+        <option value="v">v (confirmed)</option>
+        <option value="x">x (mismatch)</option>
+      </select>
+    </div>
+  </div>
+  <div style="display:flex; gap:8px;">
+    <button class="btn" id="add-treatment-btn">+ Add Treatment</button>
+    <button class="btn secondary" id="next-patient-btn">Next Patient &rarr;</button>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px;">
+  <table id="procedures-table">
+    <thead>
+      <tr><th>Patient</th><th>Treatment</th><th class="num">Price</th><th>Note</th><th></th></tr>
+    </thead>
+    <tbody></tbody>
+    <tfoot>
+      <tr><td colspan="2"><strong>Total</strong></td><td class="num"><strong id="day-total">&#8362;0</strong></td><td></td><td></td></tr>
+    </tfoot>
+  </table>
+</div>
+
+<div class="section-title">Price List</div>
+<div class="card">
+  <table id="price-list-table">
+    <thead><tr><th>Treatment</th><th class="num">Price</th><th></th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div style="margin-top:12px;">
+    <button class="btn secondary small" id="add-price-btn">+ Add treatment to price list</button>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/daily_calculator.js') }}"></script>
+{% endblock %}

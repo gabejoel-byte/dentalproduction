@@ -5,6 +5,7 @@ from services import db as db_module
 PAGES = [
     ("dashboard", "/", "Dashboard"),
     ("israel_entries", "/israel-entries", "Israel Entries"),
+    ("daily_calculator", "/daily-calculator", "Daily Calculator"),
     ("usa_trips", "/usa-trips", "USA Trips"),
     ("monthly_reports", "/monthly-reports", "Monthly Reports"),
     ("opportunity_cost", "/opportunity-cost", "USA + Israel Opportunity Cost"),
@@ -30,9 +31,12 @@ def create_app():
     from blueprints.settings import bp as settings_bp
     from blueprints.budget import bp as budget_bp
     from blueprints.reports import bp as reports_bp
+    from blueprints.treatments import bp as treatments_bp
+    from blueprints.daily_procedures import bp as daily_procedures_bp
 
     for bp in (clinics_bp, israel_entries_bp, usa_trips_bp, exchange_rates_bp,
-               bank_deposits_bp, settings_bp, budget_bp, reports_bp):
+               bank_deposits_bp, settings_bp, budget_bp, reports_bp,
+               treatments_bp, daily_procedures_bp):
         app.register_blueprint(bp)
 
     @app.context_processor
@@ -46,6 +50,10 @@ def create_app():
     @app.route("/israel-entries")
     def israel_entries_page():
         return render_template("israel_entries.html")
+
+    @app.route("/daily-calculator")
+    def daily_calculator_page():
+        return render_template("daily_calculator.html")
 
     @app.route("/usa-trips")
     def usa_trips_page():

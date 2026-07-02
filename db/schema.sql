@@ -84,6 +84,27 @@ CREATE TABLE IF NOT EXISTS budget_items (
     sort_order      INTEGER NOT NULL DEFAULT 0
 );
 
+CREATE TABLE IF NOT EXISTS treatments (
+    id              SERIAL PRIMARY KEY,
+    name            TEXT NOT NULL UNIQUE,
+    price           REAL,
+    sort_order      INTEGER NOT NULL DEFAULT 0,
+    active          INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS daily_procedures (
+    id                  SERIAL PRIMARY KEY,
+    entry_date          TEXT NOT NULL,
+    patient_name        TEXT,
+    treatment_id        INTEGER REFERENCES treatments(id),
+    treatment_name      TEXT,
+    price               REAL NOT NULL DEFAULT 0,
+    comparison_note     TEXT,
+    sort_order          INTEGER NOT NULL DEFAULT 0,
+    created_at          TEXT NOT NULL DEFAULT TO_CHAR(NOW(), 'YYYY-MM-DD HH24:MI:SS')
+);
+CREATE INDEX IF NOT EXISTS idx_daily_procedures_date ON daily_procedures(entry_date);
+
 INSERT INTO clinics (name, country, pay_percentage, sort_order) VALUES
     ('Shen Barama', 'Israel', 0.40, 1),
     ('Perfect Smile', 'Israel', 0.50, 2),
@@ -99,3 +120,31 @@ INSERT INTO settings (key, value) VALUES
     ('max_monthly_hours', '140'),
     ('usa_wage_percentage', '0.5')
 ON CONFLICT (key) DO NOTHING;
+
+INSERT INTO treatments (name, price, sort_order) VALUES
+    ('בדיקה', 180, 1),
+    ('עזרה ראשונה', 250, 2),
+    ('עקירת שן בינה', 900, 3),
+    ('טיפול שורש תעלה 1', 900, 4),
+    ('טיפול שורש תעלה 2', 1300, 5),
+    ('טיפול שורש תעלה 3', 1700, 6),
+    ('חצי שתל', 1050, 7),
+    ('מבנה על שתל', 800, 8),
+    ('כתר על שתל', 2000, 9),
+    ('מבנה מיידי', 650, 10),
+    ('כתר', 2200, 11),
+    ('כתר זמני', 250, 12),
+    ('סתימה משטח 1', 300, 13),
+    ('סתימה משטח 2', 400, 14),
+    ('סתימה משטח 3', 500, 15),
+    ('עקירה רגילה', 500, 16),
+    ('עקירה כירוגית', 750, 17),
+    ('השתלת עצם', 2500, 18),
+    ('סריקה', 250, 19),
+    ('הדבקת כתר של רופא אחר', 250, 20),
+    ('השלמת שן קדמית', 1000, 21),
+    ('הרמת סינוס סגורה', 2000, 22),
+    ('חידוש טיפול שורש 1', NULL, 23),
+    ('חידוש טיפול שורש 2', 1800, 24),
+    ('חידוש טיפול שורש 3', NULL, 25)
+ON CONFLICT (name) DO NOTHING;
