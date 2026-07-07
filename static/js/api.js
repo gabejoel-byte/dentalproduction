@@ -40,6 +40,14 @@ function fmtNum(v, digits = 1) {
   return Number(v).toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
+function fmtDateWithDay(dateStr) {
+  if (!dateStr) return "–";
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const dayName = days[new Date(y, m - 1, d).getDay()];
+  return `${dateStr} (${dayName})`;
+}
+
 function fmtMonth(monthStr) {
   if (!monthStr) return "–";
   const [y, m] = monthStr.split("-");

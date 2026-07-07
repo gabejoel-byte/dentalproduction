@@ -112,7 +112,7 @@
     const clinicById = Object.fromEntries(clinics.map(c => [c.id, c.name]));
     tbody.innerHTML = rows.map(r => `
       <tr>
-        <td>${r.entry_date}</td>
+        <td>${fmtDateWithDay(r.entry_date)}</td>
         <td>${clinicById[r.clinic_id] || "?"}</td>
         <td class="num">${fmtMoney(r.gross_production)}</td>
         <td class="num">${fmtMoney(r.net_production)}</td>
