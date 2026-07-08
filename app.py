@@ -1,4 +1,6 @@
-from flask import Flask, render_template
+import datetime
+
+from flask import Flask, render_template, request
 
 from services import db as db_module
 
@@ -54,6 +56,31 @@ def create_app():
     @app.route("/daily-calculator")
     def daily_calculator_page():
         return render_template("daily_calculator.html")
+
+    @app.route("/daily-calculator/print")
+    def daily_calculator_print():
+        from services.db import get_db
+
+        date = request.args.get("date")
+        clinic_id = request.args.get("clinic_id")
+        db = get_db()
+
+        rows = db.execute(
+            "SELECT * FROM daily_procedures WHERE entry_date = ? ORDER BY sort_order, id", (date,)
+        ).fetchall()
+        total = sum(r["price"] for r in rows)
+
+        clinic_name = None
+        if clinic_id:
+            clinic = db.execute("SELECT name FROM clinics WHERE id = ?", (clinic_id,)).fetchone()
+            clinic_name = clinic["name"] if clinic else None
+
+        day_name = datetime.date.fromisoformat(date).strftime("%A") if date else ""
+
+        return render_template(
+            "daily_report_print.html",
+            date=date, day_name=day_name, clinic_name=clinic_name, rows=rows, total=total,
+        )
 
     @app.route("/usa-trips")
     def usa_trips_page():

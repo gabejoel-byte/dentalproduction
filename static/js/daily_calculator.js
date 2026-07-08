@@ -156,6 +156,13 @@
 
   document.getElementById("calc-clinic").addEventListener("change", refreshSubmitStatus);
 
+  function openPrintReport() {
+    const clinicId = document.getElementById("calc-clinic").value;
+    window.open(`/daily-calculator/print${qs({ date: currentDate(), clinic_id: clinicId })}`, "_blank");
+  }
+
+  document.getElementById("print-report-btn").addEventListener("click", openPrintReport);
+
   document.getElementById("submit-production-btn").addEventListener("click", async () => {
     const clinicId = document.getElementById("calc-clinic").value;
     if (!clinicId) {
@@ -188,7 +195,7 @@
       });
     }
     await refreshSubmitStatus();
-    alert(`Submitted ${fmtMoney(total)} to ${clinicName}'s production for ${currentDate()}, pending approval.`);
+    openPrintReport();
   });
 
   document.getElementById("calc-date").addEventListener("change", () => {
