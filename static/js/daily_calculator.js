@@ -120,12 +120,90 @@
     input.focus();
   });
 
-  document.getElementById("calc-date").addEventListener("change", loadProcedures);
+  function resetForm() {
+    document.getElementById("patient-name").value = "";
+    document.getElementById("treatment-select").value = "";
+    document.getElementById("treatment-price").value = "";
+    document.getElementById("comparison-note").value = "";
+  }
+
+  // --- clinics + submit to production ---
+
+  let clinics = [];
+
+  async function loadClinics() {
+    clinics = await Api.get("/api/clinics?active=1");
+    const select = document.getElementById("calc-clinic");
+    select.innerHTML = '<option value="">Select clinic...</option>' +
+      clinics.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+  }
+
+  async function refreshSubmitStatus() {
+    const clinicId = document.getElementById("calc-clinic").value;
+    const statusEl = document.getElementById("submit-status");
+    if (!clinicId) {
+      statusEl.textContent = "";
+      return;
+    }
+    const existing = await Api.get(`/api/israel-entries?date_from=${currentDate()}&date_to=${currentDate()}&clinic_id=${clinicId}`);
+    if (existing.length > 0) {
+      const e = existing[0];
+      statusEl.textContent = `Already in production for this day: ${fmtMoney(e.gross_production)} (${e.status || "pending"})`;
+    } else {
+      statusEl.textContent = "Not yet submitted to production for this day.";
+    }
+  }
+
+  document.getElementById("calc-clinic").addEventListener("change", refreshSubmitStatus);
+
+  document.getElementById("submit-production-btn").addEventListener("click", async () => {
+    const clinicId = document.getElementById("calc-clinic").value;
+    if (!clinicId) {
+      alert("Pick a clinic first so the total knows where to go.");
+      return;
+    }
+    const rows = await Api.get(`/api/daily-procedures?date=${currentDate()}`);
+    const total = rows.reduce((s, r) => s + r.price, 0);
+    if (total <= 0) {
+      alert("Nothing logged for this day yet.");
+      return;
+    }
+
+    const existing = await Api.get(`/api/israel-entries?date_from=${currentDate()}&date_to=${currentDate()}&clinic_id=${clinicId}`);
+    const clinicName = clinics.find(c => String(c.id) === clinicId)?.name || "this clinic";
+
+    if (existing.length > 0) {
+      const ok = confirm(
+        `${clinicName} already has ${fmtMoney(existing[0].gross_production)} in production for ${currentDate()}. ` +
+        `Replace it with today's calculator total of ${fmtMoney(total)} (pending approval)?`
+      );
+      if (!ok) return;
+      await Api.put(`/api/israel-entries/${existing[0].id}`, { gross_production: total, status: null });
+    } else {
+      await Api.post("/api/israel-entries", {
+        clinic_id: parseInt(clinicId, 10),
+        entry_date: currentDate(),
+        gross_production: total,
+        status: null,
+      });
+    }
+    await refreshSubmitStatus();
+    alert(`Submitted ${fmtMoney(total)} to ${clinicName}'s production for ${currentDate()}, pending approval.`);
+  });
+
+  document.getElementById("calc-date").addEventListener("change", () => {
+    resetForm();
+    loadProcedures();
+    refreshSubmitStatus();
+  });
 
   async function init() {
     document.getElementById("calc-date").value = todayISO();
+    resetForm();
+    await loadClinics();
     await loadTreatments();
     await loadProcedures();
+    await refreshSubmitStatus();
   }
 
   init();

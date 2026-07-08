@@ -2,10 +2,14 @@
 {% block title %}Daily Calculator{% endblock %}
 {% block content %}
 <h2>Daily Calculator</h2>
-<p style="color:var(--text-muted); margin-top:-8px;">Log each patient's treatments as you go through the day. This is a standalone patient/procedure log &mdash; it does not affect your Israel Entries production numbers.</p>
+<p style="color:var(--text-muted); margin-top:-8px;">Log each patient's treatments as you go through the day, then submit the day's total straight to that clinic's Israel Entry (as pending, awaiting approval).</p>
 
 <div class="filters card">
   <div><label>Date</label><input type="date" id="calc-date"></div>
+  <div>
+    <label>Clinic (for submitting to production)</label>
+    <select id="calc-clinic"><option value="">Select clinic...</option></select>
+  </div>
 </div>
 
 <div class="card" style="margin-top:16px;">
@@ -41,6 +45,10 @@
       <tr><td colspan="2"><strong>Total</strong></td><td class="num"><strong id="day-total">&#8362;0</strong></td><td></td><td></td></tr>
     </tfoot>
   </table>
+  <div style="margin-top:14px; display:flex; align-items:center; gap:12px;">
+    <button class="btn" id="submit-production-btn">Submit Day to Production</button>
+    <span id="submit-status" style="color:var(--text-muted); font-size:13px;"></span>
+  </div>
 </div>
 
 <div class="section-title">Price List</div>
