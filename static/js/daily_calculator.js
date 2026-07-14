@@ -78,7 +78,45 @@
     }
     const total = rows.reduce((s, r) => s + r.price, 0);
     document.getElementById("day-total").textContent = fmtMoney(total);
+    loadHistory();
   }
+
+  // --- past daily reports ---
+
+  async function loadHistory() {
+    const rows = await Api.get("/api/daily-procedures/history");
+    const tbody = document.querySelector("#past-reports-table tbody");
+    const active = currentDate();
+    if (rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No days logged yet</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = rows.map(r => `
+      <tr${r.entry_date === active ? ' style="background:var(--bg-subtle,rgba(47,111,79,.06));"' : ""}>
+        <td>${fmtDateWithDay(r.entry_date)}</td>
+        <td class="num">${r.patient_count}</td>
+        <td class="num">${r.line_count}</td>
+        <td class="num">${fmtMoney(r.total)}</td>
+        <td style="white-space:nowrap; text-align:right;">
+          <button class="btn small secondary" onclick="openDay('${r.entry_date}')">Open</button>
+          <button class="btn small secondary" onclick="printDay('${r.entry_date}')">Print</button>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  window.openDay = function (date) {
+    document.getElementById("calc-date").value = date;
+    resetForm();
+    loadProcedures();
+    refreshSubmitStatus();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  window.printDay = function (date) {
+    const clinicId = document.getElementById("calc-clinic").value;
+    window.open(`/daily-calculator/print${qs({ date, clinic_id: clinicId })}`, "_blank");
+  };
 
   window.deleteProcedure = async function (id) {
     if (!confirm("Delete this line?")) return;

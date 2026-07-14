@@ -148,6 +148,28 @@ def period_clinic_summary(db, date_from, date_to, clinic_id=None):
     return results
 
 
+def israel_period_days_worked(db, date_from=None, date_to=None, clinic_id=None):
+    """Count of distinct calendar dates with at least one Israel entry in the
+    period. A day worked at two clinics still counts as one day -- unlike
+    summing each clinic's row count, which double-counts it."""
+    where = []
+    params = []
+    if date_from:
+        where.append("entry_date >= ?")
+        params.append(date_from)
+    if date_to:
+        where.append("entry_date <= ?")
+        params.append(date_to)
+    if clinic_id:
+        where.append("clinic_id = ?")
+        params.append(int(clinic_id))
+    sql = "SELECT COUNT(DISTINCT entry_date) AS c FROM israel_entries"
+    if where:
+        sql += " WHERE " + " AND ".join(where)
+    row = db.execute(sql, params).fetchone()
+    return row["c"] or 0
+
+
 def monthly_totals_trend(db, date_from, date_to):
     """Month-by-month totals (summed across clinics) for charting, zero-filled
     for months with no activity so gaps don't disappear from the trend line."""
@@ -195,7 +217,7 @@ def dashboard_snapshot(db, date_from=None, date_to=None, trend_from=None, trend_
         "gross_production": sum(c["gross_production"] for c in per_clinic),
         "wage": sum(c["wage"] for c in per_clinic),
         "hours": sum(c["total_hours"] for c in per_clinic),
-        "days_worked": sum(c["days_worked"] for c in per_clinic),
+        "days_worked": israel_period_days_worked(db, date_from, date_to),
     }
     usa = usa_period_summary(db, date_from, date_to)
     trend = monthly_totals_trend(db, trend_from, trend_to)

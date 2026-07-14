@@ -28,6 +28,23 @@ def list_procedures():
     return jsonify([dict(r) for r in rows])
 
 
+@bp.get("/history")
+def history():
+    """One row per day that has any logged procedures, newest first, with
+    per-day totals — powers the 'Past Daily Reports' list on the calculator."""
+    db = get_db()
+    rows = db.execute(
+        """SELECT entry_date,
+                  COUNT(*) AS line_count,
+                  COUNT(DISTINCT patient_name) AS patient_count,
+                  COALESCE(SUM(price), 0) AS total
+           FROM daily_procedures
+           GROUP BY entry_date
+           ORDER BY entry_date DESC"""
+    ).fetchall()
+    return jsonify([dict(r) for r in rows])
+
+
 @bp.post("")
 def create_procedure():
     data = request.get_json(force=True)
